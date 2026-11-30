@@ -28,6 +28,7 @@ from lib.structrfm_utils import (  # noqa: E402
     REPO_ROOT,
     check_installation,
     emit_result,
+    resolve_device,
 )
 from lib.zeroshot_ss import connects2dbn  # noqa: E402
 
@@ -55,7 +56,9 @@ def main() -> int:
 
     input_path = resolve_allowed_path(args.input, must_exist=True)
     out_dir = resolve_allowed_directory(args.output, create=True)
-    os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
+    # route through resolve_device so an unusable --gpu fails here rather than
+    # leaving torch.cuda unavailable and the model silently running on CPU
+    device = resolve_device(args.gpu)
 
     # the compiled `interface` extension lives alongside ss_pred.py and is
     # resolved via sys.path, exactly like the upstream scripts/structRFM_SSP.py
@@ -89,6 +92,7 @@ def main() -> int:
         "output_dir": str(out_dir),
         "checkpoint": os.path.abspath(args.checkpoint),
         "format": args.format,
+        "device": device,
         "n_sequences": len(sequences),
         "sequences": sequences,
         "processing_time": time.time() - started,

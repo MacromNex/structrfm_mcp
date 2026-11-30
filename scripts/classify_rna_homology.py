@@ -58,7 +58,7 @@ def main() -> int:
     from structRFM.infer import structRFM_infer
 
     started = time.time()
-    model = structRFM_infer(from_pretrained=args.checkpoint, max_length=514)
+    model = structRFM_infer(from_pretrained=args.checkpoint, max_length=514, device=device)
 
     def embed(seq: str) -> np.ndarray:
         seq = to_rna(seq)
@@ -91,7 +91,7 @@ def main() -> int:
         "status": "success",
         "query_file": str(query_path),
         "reference_file": str(reference_path),
-        "device": device,
+        "device": str(model.model.device),
         "n_reference_sequences": len(ref_families),
         "n_queries": len(queries),
         "queries": queries,

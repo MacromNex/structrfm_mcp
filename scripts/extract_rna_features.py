@@ -54,7 +54,7 @@ def main() -> int:
 
     started = time.time()
     model_paras = dict(max_length=514, dim=768, layer=12, num_attention_heads=12)
-    model = structRFM_infer(from_pretrained=args.checkpoint, **model_paras)
+    model = structRFM_infer(from_pretrained=args.checkpoint, device=device, **model_paras)
 
     sequences = []
     for name, seq in read_fasta(input_path):
@@ -82,7 +82,7 @@ def main() -> int:
         "status": "success",
         "input_file": str(input_path),
         "output_dir": str(out_dir),
-        "device": device,
+        "device": str(model.model.device),
         "n_sequences": len(sequences),
         "sequences": sequences,
         "processing_time": time.time() - started,

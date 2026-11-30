@@ -24,9 +24,30 @@ def check_installation(require_base_checkpoint: bool = True) -> None:
 
 
 def resolve_device(gpu: str) -> str:
+    """Select a device and prove it exists.
+
+    Masking with CUDA_VISIBLE_DEVICES only works before torch initialises
+    CUDA, so this must be called before importing torch. An unusable request
+    is raised here rather than left to degrade silently: without the check,
+    a bad index leaves torch.cuda unavailable and callers that do not pass
+    ``device=`` to the model fall back to CPU while still reporting a CUDA
+    device.
+    """
     if gpu == "cpu":
         return "cpu"
+    if not gpu.isdigit():
+        raise ValueError(
+            f"--gpu must be a GPU index or 'cpu', got {gpu!r}"
+        )
     os.environ["CUDA_VISIBLE_DEVICES"] = gpu
+
+    import torch
+
+    if not torch.cuda.is_available():
+        raise RuntimeError(
+            f"GPU {gpu} is not available (CUDA_VISIBLE_DEVICES={gpu!r} exposes "
+            f"no device). Pass a valid index or --gpu cpu."
+        )
     return "cuda:0"
 
 
