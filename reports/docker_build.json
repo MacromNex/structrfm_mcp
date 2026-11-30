@@ -1,0 +1,37 @@
+{
+  "mcp_name": "structrfm_mcp",
+  "image": "structrfm_mcp:latest",
+  "image_size": "20.4GB on disk (7.08GB content)",
+  "gpu": true,
+  "docker_args": [
+    "--gpus",
+    "all",
+    "--ipc=host"
+  ],
+  "docker_volumes": [],
+  "weights_baked": [
+    "weights/structRFM_checkpoint/ (structRFM_checkpoint.tar.gz, GitHub release v0.0.8, sha256-verified; model.safetensors sha256 f6fb2c07...)",
+    "weights/structRFM_SSP_bpRNA1m.pt (GitHub release v0.0.8, sha256 689e09e0...)"
+  ],
+  "smoke_test": {
+    "initialize": "pass",
+    "tools_list": 19,
+    "sync_call": {
+      "tool": "predict_secondary_structure_finetuned",
+      "result": "pass",
+      "evidence": "device cuda:0, yeast_tRNA_Phe dot_bracket '.((((((..(((.........)))((((((.......))))))....(((((.......)))))))))))..' (tRNA cloverleaf; runs in the Python 3.8 env). classify_rna_homology also passes on cuda:0 (main env)."
+    },
+    "async_job": {
+      "tool": "submit_secondary_structure_zeroshot",
+      "result": "pass"
+    }
+  },
+  "known_issues": [
+    "Two full conda envs are required by the code (src/server.py:54 runs the fine-tuned SSP script with MCP_ROOT/env_py3.8/bin/python because repo tasks/seqcls_ssp/interface.cpython-38-x86_64-linux-gnu.so is a Py3.8 extension); each carries its own CUDA torch stack (torch 2.5.1 in /app/env, 2.4.1 in /app/env_py3.8, same as local), hence the large image.",
+    "scripts/lib/path_utils.py confines all file paths to MCP_ROOT unless STRUCTRFM_ALLOWED_ROOTS is set; the image sets STRUCTRFM_ALLOWED_ROOTS=/ so mounted `pwd` paths are accepted.",
+    "classify_ncrna_family, predict_splice_sites and classify_ires use a randomly initialised task head unless a fine-tuned --checkpoint is passed (result JSON has head_finetuned=false); the task heads are only in the 5.2GB checkpoints.tar.gz release parts and are not baked, matching the local install.",
+    "Smoke-test harness caveat: structRFM's get_job_status returns {status: 'success', job_status: 'running'}, which the harness reads as completed; the async job was verified separately by polling job_status until 'completed' and checking the .dbn outputs.",
+    "Zero-shot SSP produces pseudoknot-heavy brackets on tRNA (e.g. '((((((((([[[[){(<{A(...'), expected for attention-derived structure; not a Docker issue."
+  ],
+  "status": "success"
+}
