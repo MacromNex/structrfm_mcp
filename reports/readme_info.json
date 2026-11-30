@@ -1,0 +1,188 @@
+{
+  "project_name": "structRFM",
+  "description": "Structure-guided RNA foundation model (Zhu et al., Nature 2026). BERT-style RNA language model pretrained with structure-guided masked language modeling on 21M sequence-structure pairs. Provides RNA sequence feature extraction, secondary structure prediction (zero-shot and fine-tuned), zero-shot homology classification, ncRNA family classification, splice site prediction, and IRES identification.",
+  "upstream_repo": "https://github.com/heqin-zhu/structRFM",
+  "tools": [
+    {
+      "name": "extract_rna_features",
+      "type": "sync",
+      "description": "CLS / per-nucleotide / pairwise attention feature extraction",
+      "example_prompt": "Use extract_rna_features with input file @examples/data/sample.fasta"
+    },
+    {
+      "name": "predict_secondary_structure_zeroshot",
+      "type": "sync",
+      "description": "Zero-shot secondary structure prediction from attention maps",
+      "example_prompt": "Use predict_secondary_structure_zeroshot on @examples/data/sample.fasta"
+    },
+    {
+      "name": "predict_secondary_structure_finetuned",
+      "type": "sync",
+      "description": "Fine-tuned secondary structure prediction (bpseq/ct/dbn/csv output); runs under the legacy env_py3.8 interpreter internally",
+      "example_prompt": "Use predict_secondary_structure_finetuned on @examples/data/sample.fasta with output_format dbn"
+    },
+    {
+      "name": "classify_rna_homology",
+      "type": "sync",
+      "description": "Zero-shot RNA homology classification against a reference FASTA",
+      "example_prompt": "Use classify_rna_homology with query @examples/data/sample.fasta and reference @examples/data/homology_reference.fasta"
+    },
+    {
+      "name": "classify_ncrna_family",
+      "type": "sync",
+      "description": "ncRNA family classification (13-way, nRC); smoke-test predictions unless a fine-tuned checkpoint is supplied",
+      "example_prompt": "Use classify_ncrna_family on @examples/data/sample.fasta"
+    },
+    {
+      "name": "predict_splice_sites",
+      "type": "sync",
+      "description": "Per-nucleotide splice site prediction; smoke-test predictions unless a fine-tuned checkpoint is supplied",
+      "example_prompt": "Use predict_splice_sites on @examples/data/sample.fasta"
+    },
+    {
+      "name": "classify_ires",
+      "type": "sync",
+      "description": "IRES identification (binary); smoke-test predictions unless a fine-tuned checkpoint is supplied",
+      "example_prompt": "Use classify_ires on @examples/data/sample.fasta"
+    },
+    {
+      "name": "submit_rna_feature_extraction",
+      "type": "submit",
+      "description": "Async form of extract_rna_features",
+      "example_prompt": "Submit rna feature extraction for @examples/data/sample.fasta, then check the job status"
+    },
+    {
+      "name": "submit_secondary_structure_zeroshot",
+      "type": "submit",
+      "description": "Async form of predict_secondary_structure_zeroshot",
+      "example_prompt": "Submit zero-shot secondary structure prediction for @examples/data/sample.fasta"
+    },
+    {
+      "name": "submit_secondary_structure_finetuned",
+      "type": "submit",
+      "description": "Async form of predict_secondary_structure_finetuned",
+      "example_prompt": "Submit fine-tuned secondary structure prediction for @examples/data/sample.fasta"
+    },
+    {
+      "name": "submit_rna_homology_classification",
+      "type": "submit",
+      "description": "Async form of classify_rna_homology",
+      "example_prompt": "Submit rna homology classification for query @examples/data/sample.fasta and reference @examples/data/homology_reference.fasta"
+    },
+    {
+      "name": "submit_ncrna_family_classification",
+      "type": "submit",
+      "description": "Async form of classify_ncrna_family",
+      "example_prompt": "Submit ncrna family classification for @examples/data/sample.fasta"
+    },
+    {
+      "name": "submit_splice_site_prediction",
+      "type": "submit",
+      "description": "Async form of predict_splice_sites",
+      "example_prompt": "Submit splice site prediction for @examples/data/sample.fasta"
+    },
+    {
+      "name": "submit_ires_classification",
+      "type": "submit",
+      "description": "Async form of classify_ires",
+      "example_prompt": "Submit ires classification for @examples/data/sample.fasta"
+    },
+    {
+      "name": "get_job_status",
+      "type": "job_management",
+      "description": "Check job progress",
+      "example_prompt": "Check status of job <job_id>"
+    },
+    {
+      "name": "get_job_result",
+      "type": "job_management",
+      "description": "Get results when a submitted job has completed",
+      "example_prompt": "Get the result of job <job_id>"
+    },
+    {
+      "name": "get_job_log",
+      "type": "job_management",
+      "description": "View execution log for a job",
+      "example_prompt": "Show the last 100 lines of the log for job <job_id>"
+    },
+    {
+      "name": "cancel_job",
+      "type": "job_management",
+      "description": "Cancel a running job",
+      "example_prompt": "Cancel job <job_id>"
+    },
+    {
+      "name": "list_jobs",
+      "type": "job_management",
+      "description": "List all jobs, optionally filtered by status",
+      "example_prompt": "List all running jobs"
+    }
+  ],
+  "scripts": [
+    {
+      "name": "extract_rna_features.py",
+      "description": "CLS / per-nucleotide / pairwise attention feature extraction",
+      "environment": "env",
+      "example_command": "env/bin/python scripts/extract_rna_features.py --input examples/data/sample.fasta --output results/features --checkpoint weights/structRFM_checkpoint"
+    },
+    {
+      "name": "predict_secondary_structure_zeroshot.py",
+      "description": "Zero-shot secondary structure prediction",
+      "environment": "env",
+      "example_command": "env/bin/python scripts/predict_secondary_structure_zeroshot.py --input examples/data/sample.fasta --output results/zeroshot_ssp --checkpoint weights/structRFM_checkpoint"
+    },
+    {
+      "name": "predict_secondary_structure_finetuned.py",
+      "description": "Fine-tuned secondary structure prediction (bpseq/ct/dbn/csv)",
+      "environment": "env_py3.8",
+      "example_command": "env_py3.8/bin/python scripts/predict_secondary_structure_finetuned.py --input examples/data/sample.fasta --output results/ssp_finetuned --checkpoint weights/structRFM_SSP_bpRNA1m.pt --format dbn"
+    },
+    {
+      "name": "classify_rna_homology.py",
+      "description": "Zero-shot RNA homology classification",
+      "environment": "env",
+      "example_command": "env/bin/python scripts/classify_rna_homology.py --query examples/data/sample.fasta --reference examples/data/homology_reference.fasta --checkpoint weights/structRFM_checkpoint"
+    },
+    {
+      "name": "classify_ncrna_family.py",
+      "description": "ncRNA family classification (13-way, nRC)",
+      "environment": "env",
+      "example_command": "env/bin/python scripts/classify_ncrna_family.py --input examples/data/sample.fasta --base-checkpoint weights/structRFM_checkpoint"
+    },
+    {
+      "name": "predict_splice_sites.py",
+      "description": "Splice site prediction (per-nucleotide)",
+      "environment": "env",
+      "example_command": "env/bin/python scripts/predict_splice_sites.py --input examples/data/sample.fasta --base-checkpoint weights/structRFM_checkpoint"
+    },
+    {
+      "name": "classify_ires.py",
+      "description": "IRES identification (binary)",
+      "environment": "env",
+      "example_command": "env/bin/python scripts/classify_ires.py --input examples/data/sample.fasta --base-checkpoint weights/structRFM_checkpoint"
+    }
+  ],
+  "demo_data": [
+    {
+      "file": "sample.fasta",
+      "description": "Two short RNA sequences: a yeast tRNA-Phe (72 nt, clover-leaf structure) and a synthetic hairpin (14 nt); default input for every script/tool",
+      "used_by": ["extract_rna_features", "predict_secondary_structure_zeroshot", "predict_secondary_structure_finetuned", "classify_ncrna_family", "predict_splice_sites", "classify_ires"]
+    },
+    {
+      "file": "homology_reference.fasta",
+      "description": "4 reference sequences across 3 illustrative families (tRNA, 5S_rRNA, hairpin; headers are family|id), used as the reference set for zero-shot homology classification",
+      "used_by": ["classify_rna_homology"]
+    }
+  ],
+  "configs": [],
+  "configs_note": "No configs/*.json layer. Every tunable parameter (checkpoint path, GPU index, SSP output format, zero-shot layer/threshold) is already a documented CLI flag / tool parameter with a sensible default; see scripts/README.md 'No configuration files'.",
+  "environments": {
+    "env": "Python 3.10 - used by all tools except predict_secondary_structure_finetuned",
+    "env_py3.8": "Python 3.8 (legacy) - required only by predict_secondary_structure_finetuned, whose fine-tuned folding head imports a compiled Python-3.8 extension"
+  },
+  "checkpoints": {
+    "weights/structRFM_checkpoint": "base pretrained model, bundled (329 MB, from GitHub release)",
+    "weights/structRFM_SSP_bpRNA1m.pt": "fine-tuned secondary-structure-prediction head, bundled (333 MB, from GitHub release)",
+    "not_bundled": "Fine-tuned heads for ncRNA classification, splice site prediction and IRES identification ship only inside a 2.24 GB Zenodo bundle (10.5281/zenodo.16754363); those three tools run as architecture smoke tests (head_finetuned: false) until a head is supplied via --checkpoint"
+  }
+}

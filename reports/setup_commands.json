@@ -1,0 +1,18 @@
+{
+  "setup_commands": [
+    "(command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.10 -y) || (command -v conda >/dev/null 2>&1 && conda create -p ./env python=3.10 -y) || (echo \"Warning: Neither mamba nor conda found, creating venv instead\" && python3 -m venv ./env)",
+    "./env/bin/pip install numpy==1.24.3 pandas==2.0.3 pyyaml==6.0.1 scikit-learn==1.3.0 tensorboard==2.14.0 tensorboardx==2.2 transformers==4.45.1 safetensors==0.5.2 datasets==3.1.0 einops==0.7.0 tqdm loguru click fastmcp",
+    "./env/bin/pip install \"torch>=2.0.1\" --index-url https://download.pytorch.org/whl/cu121",
+    "./env/bin/pip install BPfold \"transformers[torch]\"",
+    "./env/bin/pip install -e ./repo/structRFM",
+    "./env/bin/pip install --force-reinstall --no-cache-dir fastmcp",
+    "./env/bin/pip install matplotlib seaborn",
+    "PYTHONNOUSERSITE=1 ./env/bin/pip install --no-user \"mpmath==1.3.0\" joblib threadpoolctl pyarrow aiohttp",
+    "(command -v mamba >/dev/null 2>&1 && mamba create -p ./env_py3.8 python=3.8 -y) || (command -v conda >/dev/null 2>&1 && conda create -p ./env_py3.8 python=3.8 -y) || (echo \"Warning: Neither mamba nor conda found, creating venv instead\" && python3 -m venv ./env_py3.8)",
+    "./env_py3.8/bin/pip install numpy==1.24.3 pandas==2.0.3 pyyaml==6.0.1 scikit-learn==1.3.0 safetensors==0.5.2 einops==0.7.0 tqdm \"transformers==4.45.1\"",
+    "./env_py3.8/bin/pip install \"torch>=2.0.1\" --index-url https://download.pytorch.org/whl/cu121",
+    "./env_py3.8/bin/pip install BPfold",
+    "./env_py3.8/bin/pip install -e ./repo/structRFM",
+    "./env_py3.8/bin/pip install \"datasets==3.1.0\""
+  ]
+}
